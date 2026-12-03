@@ -447,25 +447,29 @@ const Game = (() => {
     pit: { scene: 'pit', lap: 2, time: 222.19, speed: 0, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 82, tires: 100, pitMode: 'stopped' },
   };
 
-  // Banner-map staging per photo scene: every car's dot as a fraction
-  // of the circuit outline, in the scene's running order, with the
-  // steps widened to a dot's width at minimum so every car's dot
-  // stays individually readable (at true scale the bunched field
-  // would hide the midfield dots entirely). Each scene's cluster is
-  // anchored on the outline sector that matches the scene: finish
-  // and the pit stop sit on the long top straight (the finish/pit
-  // sector, leader at 0.420 — the straightest span of the outline),
-  // tebing wraps the right-hand hairpin (leader at 0.557, the field
-  // streaming through the bend), and hutan rides the wavy S stretch
-  // of the top-left (leader at 0.210, where the outline's curvature
-  // keeps changing sign). Finish is the hero's win: YOU foremost,
-  // then the victory classification order. Tebing, hutan and the pit
-  // stop are lap-2 P2 scenes: VERDE a nose ahead, the rest behind.
+  // Banner-map staging per photo scene: every car's dot as a REAL
+  // lap fraction (distance into the lap over LAP_LEN), in the scene's
+  // running order — hud.js warps the lap fraction onto the outline,
+  // whose sectors are drawn as the lap itself: the cliff's gentle
+  // sweeping bends along the top, the forest's gentle S-curves along
+  // the bottom, and the finish straight closing the loop at the
+  // lower left, with the checkered flag at the line (fraction 0) and
+  // the pit badge on the straight at the box (fraction 0.905, the
+  // box's 560 m into the 850 m straight sector). The steps are
+  // widened to a dot's width at minimum so every car's dot stays
+  // individually readable (at true scale the bunched field would
+  // hide the midfield dots entirely). Tebing clusters on the top
+  // bends (cliff fractions 0–0.377), hutan on the bottom S-curves
+  // (forest 0.377–0.721). Finish is the hero's win: YOU just across
+  // the line, the field streaming up the straight behind in the
+  // victory classification order. The pit stop is a lap-2 scene on
+  // the straight: VERDE leads on track, YOU stopped at the box, the
+  // rest strung out down the straight.
   const PHOTO_MAP = {
-    tebing: { VERDE: 0.557, YOU: 0.539, BIANCO: 0.512, GIALLO: 0.480, AZZURRO: 0.442, NERO: 0.381 },
-    hutan: { VERDE: 0.210, YOU: 0.192, BIANCO: 0.165, GIALLO: 0.133, AZZURRO: 0.095, NERO: 0.034 },
-    finish: { YOU: 0.420, VERDE: 0.393, BIANCO: 0.375, GIALLO: 0.344, AZZURRO: 0.305, NERO: 0.244 },
-    pit: { VERDE: 0.420, YOU: 0.402, BIANCO: 0.375, GIALLO: 0.343, AZZURRO: 0.305, NERO: 0.244 },
+    tebing: { VERDE: 0.300, YOU: 0.272, BIANCO: 0.242, GIALLO: 0.208, AZZURRO: 0.168, NERO: 0.118 },
+    hutan: { VERDE: 0.665, YOU: 0.637, BIANCO: 0.605, GIALLO: 0.568, AZZURRO: 0.525, NERO: 0.472 },
+    finish: { YOU: 0.030, VERDE: 0.968, BIANCO: 0.928, GIALLO: 0.882, AZZURRO: 0.828, NERO: 0.768 },
+    pit: { VERDE: 0.955, YOU: 0.905, BIANCO: 0.862, GIALLO: 0.818, AZZURRO: 0.772, NERO: 0.728 },
   };
 
   function applyPhotoCam() {

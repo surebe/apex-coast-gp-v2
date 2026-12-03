@@ -295,29 +295,58 @@
     <div id="logo">APEX COAST <span class="thin">GP</span></div>
     <div id="victory" class="hidden">— VICTORY —</div>
     <!-- unified track map: rides in the middle of the bar itself, stretched
-         wide across the bar's centre — a white outline of the circuit with
-         one thick dot per car in the car's own colour, ordered by race
-         progress (hud.js drives the dots; hud.js hides the map for the
-         victory bar) -->
+         wide across the bar's centre — a white ribbon outline of the
+         circuit with one thick dot per car in the car's own colour,
+         ordered by race progress, plus two fixed landmarks at the
+         start point: the checkered finish flag above it and the amber
+         pit badge below the finish straight at the box (hud.js drives
+         the dots; hud.js hides the map for the victory bar) -->
     <div id="topmap">
       <svg width="480" height="38" viewBox="-4 -3 508 40">
         <!-- one irregular elongated coastal outline for the whole circuit -->
-        <path id="mappath" d="M12.0,14.3 C4.0,10.5 28.0,8.6 50.0,9.8 C72.0,10.9 76.0,13.2 94.0,12.8
-                 C116.0,12.4 124.0,9.8 152.0,10.2 C182.0,10.5 192.0,13.2 220.0,13.6
-                 C250.0,14.0 264.0,11.7 296.0,12.1 C328.0,12.4 340.0,14.3 370.0,14.0
-                 C398.0,13.6 412.0,11.3 442.0,12.1 C470.0,12.8 480.0,15.1 496.0,15.9
-                 C480.0,17.8 472.0,20.4 446.0,21.2 C416.0,21.9 402.0,24.6 372.0,24.6
-                 C340.0,24.6 326.0,22.3 294.0,22.7 C262.0,23.1 248.0,25.4 216.0,25.0
-                 C186.0,24.6 174.0,21.9 146.0,21.9 C118.0,21.9 106.0,24.6 78.0,24.2
-                 C52.0,23.8 44.0,20.8 26.0,19.7 C10.0,18.5 18.0,17.0 12.0,14.3 Z"
-              fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- the circuit as a ribbon: a faint fill inside the loop and a
+             soft dark under-stroke beneath the white line, so the map
+             reads as a proper circuit diagram against any scene -->
+        <path id="mapfill" d="M16.0,11.0 C90.0,5.5 150.0,6.5 215.0,10.5 C275.0,14.0 320.0,13.5 375.0,8.5
+                 C420.0,4.8 445.0,6.0 466.0,11.0 C484.0,15.5 484.0,19.0 468.0,23.5
+                 C420.0,27.5 385.0,29.0 340.0,26.0 C295.0,23.0 262.0,21.8 222.0,25.5
+                 C185.0,28.8 160.0,28.5 128.0,25.8 L16.0,11.0 Z"
+              fill="rgba(255,255,255,0.05)" stroke="none"/>
+        <path id="mapunder" d="M16.0,11.0 C90.0,5.5 150.0,6.5 215.0,10.5 C275.0,14.0 320.0,13.5 375.0,8.5
+                 C420.0,4.8 445.0,6.0 466.0,11.0 C484.0,15.5 484.0,19.0 468.0,23.5
+                 C420.0,27.5 385.0,29.0 340.0,26.0 C295.0,23.0 262.0,21.8 222.0,25.5
+                 C185.0,28.8 160.0,28.5 128.0,25.8 L16.0,11.0 Z"
+              fill="none" stroke="rgba(26,15,3,0.55)" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path id="mappath" d="M16.0,11.0 C90.0,5.5 150.0,6.5 215.0,10.5 C275.0,14.0 320.0,13.5 375.0,8.5
+                 C420.0,4.8 445.0,6.0 466.0,11.0 C484.0,15.5 484.0,19.0 468.0,23.5
+                 C420.0,27.5 385.0,29.0 340.0,26.0 C295.0,23.0 262.0,21.8 222.0,25.5
+                 C185.0,28.8 160.0,28.5 128.0,25.8 L16.0,11.0 Z"
+              fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <!-- start/finish landmarks, fixed on the circuit while the dots
+             move: a checkered flag on a pole above the finish point at
+             the outline's left end, and the pit badge — an amber P —
+             ticked below the finish straight at the pit box's spot on
+             it (the box sits on the straight, 560 m into the sector) -->
+        <g id="mapflag">
+          <line x1="16" y1="11.4" x2="16" y2="1.4" stroke="#ffffff" stroke-width="1.8"/>
+          <rect x="16" y="1.6" width="10" height="4.6" fill="#f5f2ea" stroke="#201203" stroke-width="0.7"/>
+          <rect x="16" y="1.6" width="2.5" height="2.3" fill="#1c1c1e"/>
+          <rect x="21" y="1.6" width="2.5" height="2.3" fill="#1c1c1e"/>
+          <rect x="18.5" y="3.9" width="2.5" height="2.3" fill="#1c1c1e"/>
+          <rect x="23.5" y="3.9" width="2.5" height="2.3" fill="#1c1c1e"/>
+        </g>
+        <g id="mappit">
+          <line x1="53.5" y1="18.6" x2="52.3" y2="23.9" stroke="#ffffff" stroke-width="1.6"/>
+          <rect x="45.5" y="23.95" width="13" height="10.5" rx="2.8" fill="#ffc46b" stroke="#201203" stroke-width="1.4"/>
+          <text x="52" y="32.6" text-anchor="middle" font-size="8.5" font-weight="800" fill="#201203">P</text>
+        </g>
         <!-- car dots, painted back-to-front so the leader's dot rides on top -->
-        <circle id="mapdot-nero" cx="12" cy="14.3" r="7.5" fill="#161616" stroke="#ffffff" stroke-width="2.4"/>
-        <circle id="mapdot-azzurro" cx="12" cy="14.3" r="7.5" fill="#2f7fe0" stroke="#201203" stroke-width="1.3"/>
-        <circle id="mapdot-giallo" cx="12" cy="14.3" r="7.5" fill="#ffd21a" stroke="#201203" stroke-width="1.3"/>
-        <circle id="mapdot-bianco" cx="12" cy="14.3" r="7.5" fill="#ffffff" stroke="#14100a" stroke-width="2.4"/>
-        <circle id="mapdot-verde" cx="12" cy="14.3" r="7.5" fill="#2fbf3f" stroke="#201203" stroke-width="1.3"/>
-        <circle id="mapdot-you" cx="12" cy="14.3" r="7.5" fill="#ff7d1f" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-nero" cx="16" cy="11" r="7.5" fill="#161616" stroke="#ffffff" stroke-width="2.4"/>
+        <circle id="mapdot-azzurro" cx="16" cy="11" r="7.5" fill="#2f7fe0" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-giallo" cx="16" cy="11" r="7.5" fill="#ffd21a" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-bianco" cx="16" cy="11" r="7.5" fill="#ffffff" stroke="#14100a" stroke-width="2.4"/>
+        <circle id="mapdot-verde" cx="16" cy="11" r="7.5" fill="#2fbf3f" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-you" cx="16" cy="11" r="7.5" fill="#ff7d1f" stroke="#201203" stroke-width="1.3"/>
       </svg>
     </div>
     <div id="lapbox">

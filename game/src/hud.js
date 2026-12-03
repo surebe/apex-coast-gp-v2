@@ -25,15 +25,38 @@ const Hud = (() => {
   // last here, rides on top when the field bunches up on the outline.
   const MAP_DOTS = ['nero', 'azzurro', 'giallo', 'bianco', 'verde', 'you']
     .map((k) => ({ key: k.toUpperCase(), dot: el('mapdot-' + k) }));
-  function setMapDot(key, frac) {
+  // The outline is drawn as the lap itself — cliff bends along the
+  // top, forest S-curves along the bottom, the finish straight
+  // closing the loop — but its arc proportions are the drawing's,
+  // not the track's. Dots are therefore placed by REAL lap fraction
+  // (the game's sectors: cliff 1150 m, forest 1050 m, straight
+  // 850 m of the 3050 m lap, see SECTORS in game.js) and warped
+  // piecewise onto the outline's own sector spans, measured on the
+  // drawn path at the sector boundary points: the end of the right
+  // turn (0.5143) and the start of the straight (0.879). A car in
+  // the cliff sector thus rides the top bends, the forest the
+  // bottom S-curves and the straight the straight, in live play
+  // and in the staged stills alike.
+  const MAP_REAL = [0, 1150 / 3050, 2200 / 3050, 1];
+  const MAP_ARC = [0, 0.5143, 0.879, 1];
+  function warpMapFrac(f) {
+    f = Math.min(Math.max(f || 0, 0), 1);
+    for (let i = 1; i < MAP_REAL.length; i++) {
+      if (f <= MAP_REAL[i]) {
+        const a = MAP_REAL[i - 1], b = MAP_REAL[i];
+        return MAP_ARC[i - 1] + (MAP_ARC[i] - MAP_ARC[i - 1]) * ((f - a) / (b - a));
+      }
+    }
+    return 1;
+  }
+  function setMapDot(key, lapFrac) {
     const entry = MAP_DOTS.find((d) => d.key === key);
     if (!entry || !entry.dot) return;
-    const f = Math.min(Math.max(frac || 0, 0), 1);
-    const p = mapPath.getPointAtLength(f * mapLen);
+    const p = mapPath.getPointAtLength(warpMapFrac(lapFrac) * mapLen);
     entry.dot.setAttribute('cx', p.x.toFixed(1));
     entry.dot.setAttribute('cy', p.y.toFixed(1));
   }
-  // Photo staging: place every car's dot by an explicit outline
+  // Photo staging: place every car's dot by an explicit lap
   // fraction, so a staged still carries its scene's running order.
   function stageMap(fracs) {
     for (const name of Object.keys(fracs)) setMapDot(name, fracs[name]);
@@ -81,12 +104,17 @@ const Hud = (() => {
     segEls.forEach((s, i) => s.classList.toggle('lit', i < lit));
     el('speedo').classList.toggle('nos', !!st.nosActive);
     el('nosfill').style.width = (Math.round(st.nosMeter * 10) / 10) + '%';
-    // banner map: every car's dot rides the outline at its own race
-    // progress — the hero from the headline progress figure, each rival
-    // from its absolute distance over the full race distance
-    setMapDot('YOU', st.progress);
-    if (st.rivals && st.totalDist) {
-      for (const r of st.rivals) setMapDot(r.name, r.dist / st.totalDist);
+    // banner map: every car's dot rides the outline at its own LAP
+    // progress — distance within the current lap over the lap
+    // distance — so the dot travels the drawn circuit once per lap,
+    // sector-true (see warpMapFrac above)
+    const lapDist = st.totalDist && st.totalLaps ? st.totalDist / st.totalLaps : 0;
+    if (lapDist) {
+      const lapFrac = (d) => ((((d % lapDist) + lapDist) % lapDist) / lapDist);
+      setMapDot('YOU', lapFrac(st.playerDist || 0));
+      if (st.rivals) {
+        for (const r of st.rivals) setMapDot(r.name, lapFrac(r.dist || 0));
+      }
     }
   }
 
