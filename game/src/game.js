@@ -458,9 +458,6 @@ const Game = (() => {
   }
 
   function photo(name) {
-    // the finish still is the one scene whose top-center slot is already
-    // taken — by its own gantry board — so hud2 drops its map lower there
-    document.body.classList.toggle('photo-finish', name === 'finish');
     if (name === 'victory') {
       finishWith({
         totalTime: 318.44, bestLap: 96.902,

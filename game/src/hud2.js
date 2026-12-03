@@ -50,7 +50,6 @@
   const tireWrap = el('tirewrap');
   const pitInd = el('pitind');
   const pitPrompt = el('pitprompt');
-  const topMap = el('topmap');
 
   function tick() {
     if (window.__apexReady && typeof Game !== 'undefined') {
@@ -82,15 +81,8 @@
       if (pitPrompt) {
         pitPrompt.style.display = st.pitPrompt ? 'block' : 'none';
       }
-      // the track map owns the top-center slot under the bar; when the
-      // pit badge is up there instead, the map drops directly below it.
-      // The finish still stages its gantry board in that same slot, so
-      // there the map rides lower still, over the open sky beneath it.
-      if (topMap) {
-        const badgeUp = pitInd && pitInd.style.display === 'block';
-        const lowMap = document.body.classList.contains('photo-finish');
-        topMap.style.top = badgeUp ? '140px' : (lowMap ? '150px' : '86px');
-      }
+      // the track map needs no parking logic any more: it lives inside
+      // the top bar at a fixed centered spot (see #topmap in index.html)
     }
     requestAnimationFrame(tick);
   }
