@@ -62,18 +62,14 @@
     color: #f0a35e; text-shadow: 0 0 12px rgba(255,150,50,.35); white-space: nowrap;
   }
   #logo .thin { color: #ffd9a8; }
-  #chips { display: flex; gap: 9px; margin: 0 auto; }
-  .chip {
-    min-width: 56px; text-align: center; padding: 7px 0 6px;
-    font-size: 24px; font-weight: 700; letter-spacing: 1px; color: #cfd6dd;
-    background: linear-gradient(180deg, #3a4149, #23272d);
-    border: 1px solid rgba(255,255,255,.22); border-radius: 9px;
+  /* the unified track map rides top-center under the bar (hud2.js
+     drops it below the pit badge when the badge owns that slot) */
+  #topmap {
+    position: absolute; left: 50%; top: 86px; transform: translateX(-50%);
+    z-index: 5; pointer-events: none;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(0,0,0,.45));
   }
-  .chip.on {
-    color: #2a1503; background: linear-gradient(180deg, #ffc46b, #f59a2e);
-    border-color: #ffe1ae; box-shadow: 0 0 16px rgba(255,166,48,.75);
-  }
-  #lapbox { display: flex; align-items: baseline; gap: 18px; white-space: nowrap; }
+  #lapbox { display: flex; align-items: baseline; gap: 18px; white-space: nowrap; margin-left: auto; }
   #lap { font-size: 25px; font-weight: 700; letter-spacing: 2px; color: #e8e2d6; }
   #clock { font-size: 42px; font-weight: 800; letter-spacing: 1px; color: #ffc46b;
            text-shadow: 0 0 14px rgba(255,150,50,.4); font-variant-numeric: tabular-nums; }
@@ -96,15 +92,14 @@
               text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 9px rgba(0,0,0,.8), 0 0 24px rgba(0,0,0,.55); }
   #panel .v { font-size: 22px; font-weight: 800; color: #ffc46b; font-variant-numeric: tabular-nums;
               text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 9px rgba(0,0,0,.8), 0 0 24px rgba(0,0,0,.55); }
-  #mapwrap { margin-top: 4px; border-top: 1px solid rgba(255,176,92,.25); padding-top: 6px; }
-
   /* ---------- bottom-right speedo ---------- */
-  #speedo { position: absolute; right: 16px; bottom: 10px; width: 400px; text-align: center; z-index: 5; }
+  #speedo { position: absolute; right: 16px; bottom: 16px; width: 400px; text-align: center; z-index: 5; }
   #speedo .num {
     font-size: 118px; font-weight: 800; line-height: .95; color: #ffd9a0;
     text-shadow: 0 0 22px rgba(255,150,50,.45); font-variant-numeric: tabular-nums;
   }
-  #speedo .unit { font-size: 34px; font-weight: 700; color: #ffd9a0; margin-left: 6px; }
+  #speedo .unit { font-size: 34px; font-weight: 700; color: #ffd9a0; margin-left: 6px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.85), 0 0 22px rgba(0,0,0,.6); }
   #speedo.nos .num { color: #fff3d6; text-shadow: 0 0 30px rgba(255,170,60,.95); }
   #arc { position: absolute; top: -38px; left: 50%; transform: translateX(-50%); }
   #segs { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
@@ -126,7 +121,7 @@
     text-shadow: 0 0 10px rgba(255,150,50,.4); white-space: nowrap;
   }
   #banner {
-    position: absolute; left: 50%; top: 120px; transform: translateX(-50%);
+    position: absolute; left: 50%; top: 162px; transform: translateX(-50%);
     padding: 12px 44px; z-index: 6; opacity: 0; transition: opacity .3s ease;
     font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #ffd9a8;
     text-shadow: 0 0 14px rgba(255,150,50,.5); white-space: nowrap;
@@ -241,16 +236,23 @@
      real speed on the dial's own 0–320 geometry. The picture carries its
      own alpha — opaque inside the painted rim, feathering away just
      outside it — so no rectangular crop ever shows against the scene.
-     The face sits at 82% opacity, the scene breathing faintly through
-     it, while the needle above it stays fully opaque; the digital
-     readout stands clear below the disc, over none of the dial. */
-  #dialwrap { position: relative; width: 324px; margin: 0 auto;
+     The alpha is split by brightness: the dark disc fill rides at
+     ~58% so the scene breathes through it, while the painted numbers
+     and ticks stay fully opaque, as does the needle above them; the
+     digital readout stands clear below the disc, over none of the
+     dial, wearing a dark halo so it survives the brightest flames. */
+  #dialwrap { position: relative; width: 304px; margin: 0 auto;
               filter: drop-shadow(0 4px 14px rgba(0,0,0,.5)); }
-  #dialface { display: block; width: 100%; opacity: .82; }
+  #dialface { display: block; width: 100%; }
   #dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #needlepoly { filter: drop-shadow(0 0 6px rgba(255,150,50,.95)); }
   #speedo .readout { margin-top: 4px; position: relative; }
-  #speedo .num { font-size: 56px; }
+  #speedo .num { font-size: 56px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.9),
+                 0 0 24px rgba(0,0,0,.75), 0 0 22px rgba(255,150,50,.45); }
+  #speedo.nos .num {
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 10px rgba(0,0,0,.9),
+                 0 0 24px rgba(0,0,0,.75), 0 0 30px rgba(255,170,60,.95); }
 
   /* ---------- pit furniture ---------- */
   #pitind {
@@ -290,10 +292,6 @@
   <!-- racing top bar -->
   <div id="topbar" class="bar">
     <div id="logo">APEX COAST <span class="thin">GP</span></div>
-    <div id="chips">
-      <div class="chip">P1</div><div class="chip">P2</div><div class="chip">P3</div>
-      <div class="chip">P4</div><div class="chip">P5</div><div class="chip">P6</div>
-    </div>
     <div id="victory" class="hidden">— VICTORY —</div>
     <div id="lapbox">
       <div id="lap">LAP 1/3</div>
@@ -314,24 +312,28 @@
   </div>
   <div id="pitind">PIT</div>
 
-  <!-- bottom-left panel + unified track map -->
+  <!-- unified track map: top-center under the bar, where the position
+       chips used to ride (hud.js moves its dot; hud2.js parks it below
+       the pit badge when the badge owns the center slot) -->
+  <div id="topmap">
+    <svg width="272" height="58" viewBox="0 0 272 58">
+      <!-- one irregular elongated coastal outline for the whole circuit -->
+      <path id="mappath" d="M14,20 C10,10 22,5 33,8 C44,11 46,17 55,16 C66,15 70,8 84,9
+               C99,10 104,17 118,18 C133,19 140,13 156,14 C172,15 178,20 193,19
+               C207,18 214,12 229,14 C243,16 248,22 256,24
+               C248,29 244,36 231,38 C216,40 209,47 194,47 C178,47 171,41 155,42
+               C139,43 132,49 116,48 C101,47 95,40 81,40 C67,40 61,47 47,46
+               C34,45 30,37 21,34 C13,31 17,27 14,20 Z"
+            fill="none" stroke="#ffb35c" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle id="mapdot" cx="14" cy="20" r="5" fill="#ffc46b" stroke="#2a1503" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <!-- bottom-left panel: bare timing text over the scene -->
   <div id="panel" class="bar">
     <div class="row"><span class="k">LAST LAP</span><span class="v" id="lastlap">--:--.---</span></div>
     <div class="row"><span class="k">BEST</span><span class="v" id="bestlap">--:--.---</span></div>
     <div class="row"><span class="k">GAP</span><span class="v" id="gap">+0.0 / -0.0</span></div>
-    <div id="mapwrap">
-      <svg width="272" height="58" viewBox="0 0 272 58">
-        <!-- unified track map: one irregular elongated coastal outline for the whole circuit -->
-        <path id="mappath" d="M14,20 C10,10 22,5 33,8 C44,11 46,17 55,16 C66,15 70,8 84,9
-                 C99,10 104,17 118,18 C133,19 140,13 156,14 C172,15 178,20 193,19
-                 C207,18 214,12 229,14 C243,16 248,22 256,24
-                 C248,29 244,36 231,38 C216,40 209,47 194,47 C178,47 171,41 155,42
-                 C139,43 132,49 116,48 C101,47 95,40 81,40 C67,40 61,47 47,46
-                 C34,45 30,37 21,34 C13,31 17,27 14,20 Z"
-              fill="none" stroke="#ffb35c" stroke-width="2.4" stroke-linejoin="round"/>
-        <circle id="mapdot" cx="14" cy="20" r="5" fill="#ffc46b" stroke="#2a1503" stroke-width="1.5"/>
-      </svg>
-    </div>
   </div>
 
   <!-- bottom-right speedometer: the approved painted dial face with the
@@ -340,7 +342,7 @@
   <div id="speedo">
     <div id="dialwrap">
       <img id="dialface" src="assets/dial.webp" alt="">
-      <svg id="dial" viewBox="0 0 720 443">
+      <svg id="dial" viewBox="0 0 720 467">
         <polygon id="needlepoly" points="361,349 361,349 361,349 361,349" fill="#ffc273"/>
         <circle cx="361" cy="349" r="17" fill="#1c1108" stroke="#ffb35c" stroke-width="4"
                 style="filter: drop-shadow(0 0 6px rgba(255,150,50,.9));"/>

@@ -1,13 +1,13 @@
 // APEX COAST GP — Versi 2 · HUD binding.
 // Every racing-HUD element is a live view of the race state in game.js:
-// position chips, lap, race clock, last/best lap, gaps, the unified track
-// map's dot, the speedometer (number, amber arc, segment bar) and the NOS
-// meter. The victory treatment renders the real final classification.
+// lap, race clock, last/best lap, gaps, the unified track map's dot (the
+// map rides top-center under the bar), the speedometer (number, amber
+// arc, segment bar) and the NOS meter. The victory treatment renders
+// the real final classification.
 'use strict';
 
 const Hud = (() => {
   const el = (id) => document.getElementById(id);
-  const chips = Array.from(document.querySelectorAll('#chips .chip'));
   const segsBox = el('segs');
   const SEG_TOTAL = 18;
   const segEls = [];
@@ -49,8 +49,6 @@ const Hud = (() => {
   }
 
   function update(st) {
-    // position chips: exactly one lit, the player's live position
-    chips.forEach((c, i) => c.classList.toggle('on', i === st.position - 1));
     el('lap').textContent = 'LAP ' + st.lap + '/' + st.totalLaps;
     el('clock').textContent = fmtClock(st.raceTime);
     el('lastlap').textContent = fmtLap(st.lastLap);
@@ -71,7 +69,8 @@ const Hud = (() => {
   }
 
   function showRaceHud() {
-    el('chips').classList.remove('hidden');
+    el('topmap').classList.remove('hidden');
+    el('lapbox').style.marginLeft = 'auto'; // pushes the lap/clock to the right edge
     el('lap').classList.remove('hidden');
     el('lapbox').classList.remove('hidden');
     el('victory').classList.add('hidden');
@@ -84,7 +83,8 @@ const Hud = (() => {
   // st.rows: [{pos, name, time|null, gap|null, you}] in finishing order;
   // the leader's row shows the total time, the rest show +gap seconds.
   function showVictory(st) {
-    el('chips').classList.add('hidden');
+    el('topmap').classList.add('hidden');
+    el('lapbox').style.marginLeft = '0'; // the VICTORY word's own auto margins center it
     el('lap').classList.add('hidden'); // the victory bar carries no lap counter
     el('lapbox').classList.remove('hidden');
     el('victory').classList.remove('hidden');

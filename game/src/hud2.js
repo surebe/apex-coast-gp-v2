@@ -14,7 +14,7 @@
   const el = (id) => document.getElementById(id);
 
   // The painted dial's own geometry, measured off assets/dial.webp: in
-  // the picture's 720x443 frame the hub sits at (361, 349), and the
+  // the picture's 720x467 frame the hub sits at (361, 349), and the
   // scale sweeps 230 degrees — 0 km/h rests at -115 degrees from twelve
   // o'clock, 320 at +115, so each km/h is worth 0.71875 degrees. Only
   // the needle is drawn live: a tapered amber hand pivoting on the
@@ -35,7 +35,7 @@
     if (dx < 0) len = Math.min(len, (HUB_X - 6) / -dx);
     if (dx > 0) len = Math.min(len, (714 - HUB_X) / dx);
     if (dy < 0) len = Math.min(len, (HUB_Y - 6) / -dy);
-    if (dy > 0) len = Math.min(len, (437 - HUB_Y) / dy);
+    if (dy > 0) len = Math.min(len, (461 - HUB_Y) / dy);
     const f = (x, y) => x.toFixed(1) + ',' + y.toFixed(1);
     const tip = f(HUB_X + dx * len, HUB_Y + dy * len);
     const tail = f(HUB_X - dx * NEEDLE_TAIL, HUB_Y - dy * NEEDLE_TAIL);
@@ -50,6 +50,7 @@
   const tireWrap = el('tirewrap');
   const pitInd = el('pitind');
   const pitPrompt = el('pitprompt');
+  const topMap = el('topmap');
 
   function tick() {
     if (window.__apexReady && typeof Game !== 'undefined') {
@@ -80,6 +81,11 @@
       }
       if (pitPrompt) {
         pitPrompt.style.display = st.pitPrompt ? 'block' : 'none';
+      }
+      // the track map owns the top-center slot under the bar; when the
+      // pit badge is up there instead, the map drops directly below it
+      if (topMap) {
+        topMap.style.top = (pitInd && pitInd.style.display === 'block') ? '140px' : '86px';
       }
     }
     requestAnimationFrame(tick);
