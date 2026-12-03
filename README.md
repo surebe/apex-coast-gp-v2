@@ -3,9 +3,9 @@
 A painted coastal racing game for the make.fun bounty
 [best-racing-game-20261202-2000](https://make.fun/bounty/best-racing-game-20261202-2000).
 
-![Competition](https://make.fun/badge/best-racing-game-20261202-2000.svg)
-![Rank](https://make.fun/badge/best-racing-game-20261202-2000/surebe/apex-v2-game/rank.svg)
-![Reward](https://make.fun/badge/best-racing-game-20261202-2000/surebe/apex-v2-game/reward.svg)
+[![make.fun · best-racing-game-20261202-2000](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![rank](https://make.fun/badge/best-racing-game-20261202-2000/surebe/apex-coast-gp-v2/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![reward](https://make.fun/badge/best-racing-game-20261202-2000/surebe/apex-coast-gp-v2/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 
 Three laps of one coastal circuit — the cliff switchbacks, the forest
 S-curves and the finish straight — each sector a single unified painting,
