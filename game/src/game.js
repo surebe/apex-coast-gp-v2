@@ -455,21 +455,26 @@ const Game = (() => {
   // the bottom, and the finish straight closing the loop at the
   // lower left, with the checkered flag at the line (fraction 0) and
   // the pit badge on the straight at the box (fraction 0.905, the
-  // box's 560 m into the 850 m straight sector). The steps are
-  // widened to a dot's width at minimum so every car's dot stays
-  // individually readable (at true scale the bunched field would
-  // hide the midfield dots entirely). Tebing clusters on the top
-  // bends (cliff fractions 0–0.377), hutan on the bottom S-curves
-  // (forest 0.377–0.721). Finish is the hero's win: YOU just across
-  // the line, the field streaming up the straight behind in the
-  // victory classification order. The pit stop is a lap-2 scene on
-  // the straight: VERDE leads on track, YOU stopped at the box, the
-  // rest strung out down the straight.
+  // box's 560 m into the 850 m straight sector). Each scene's six
+  // dots form one compact train — steps of about a dot's width, no
+  // more — and the train reads along the banner in the position
+  // tower's order, so the dots and the text can never tell two
+  // different stories: the leader's dot heads the train, the next
+  // car a nose behind it, and so on down to sixth. Finish is the
+  // hero's win: the whole train on the straight, YOU at its head
+  // at the line and the field streaming down the diagonal behind
+  // (staging YOU across the line instead wrapped the train around
+  // the start corner, folding it back over the field behind and
+  // scrambling the reading). The pit train runs down the same
+  // straight: VERDE leading on track, YOU stopped at the box, the
+  // rest strung behind. Tebing's train rides the top bends in
+  // tower order, hutan's the bottom S-curves, VERDE a nose ahead
+  // of YOU in both.
   const PHOTO_MAP = {
-    tebing: { VERDE: 0.300, YOU: 0.272, BIANCO: 0.242, GIALLO: 0.208, AZZURRO: 0.168, NERO: 0.118 },
-    hutan: { VERDE: 0.665, YOU: 0.637, BIANCO: 0.605, GIALLO: 0.568, AZZURRO: 0.525, NERO: 0.472 },
-    finish: { YOU: 0.030, VERDE: 0.968, BIANCO: 0.928, GIALLO: 0.882, AZZURRO: 0.828, NERO: 0.768 },
-    pit: { VERDE: 0.955, YOU: 0.905, BIANCO: 0.862, GIALLO: 0.818, AZZURRO: 0.772, NERO: 0.728 },
+    tebing: { VERDE: 0.168, YOU: 0.1815, BIANCO: 0.195, GIALLO: 0.2085, AZZURRO: 0.222, NERO: 0.2355 },
+    hutan: { VERDE: 0.620, YOU: 0.603, BIANCO: 0.587, GIALLO: 0.570, AZZURRO: 0.553, NERO: 0.537 },
+    finish: { YOU: 0.955, VERDE: 0.914, BIANCO: 0.870, GIALLO: 0.830, AZZURRO: 0.790, NERO: 0.750 },
+    pit: { VERDE: 0.945, YOU: 0.905, BIANCO: 0.864, GIALLO: 0.823, AZZURRO: 0.782, NERO: 0.741 },
   };
 
   // Position-tower staging per photo scene: the classification as
