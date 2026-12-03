@@ -62,6 +62,48 @@ const Hud = (() => {
     for (const name of Object.keys(fracs)) setMapDot(name, fracs[name]);
   }
 
+  // ---- position tower --------------------------------------------------
+  // The classification as text, down the left edge under the NOS pill:
+  // six rows in running order — position number, the car's colour chip
+  // (the same colours as its map dot), its name. It reads the same
+  // race distances the map dots ride on, so the text and the dots can
+  // never tell two different stories; the rows are rebuilt in place
+  // each frame, so a pass reorders the tower the moment it happens.
+  const TOWER_COLOURS = {
+    YOU: '#ff7d1f', VERDE: '#2fbf3f', BIANCO: '#ffffff',
+    GIALLO: '#ffd21a', AZZURRO: '#2f7fe0', NERO: '#161616',
+  };
+  const towerRows = [];
+  {
+    const box = el('tower');
+    for (let i = 0; i < 6; i++) {
+      const row = document.createElement('div');
+      row.className = 'trow';
+      row.innerHTML = '<span class="tpos"></span><span class="tchip"></span><span class="tname"></span>';
+      box.appendChild(row);
+      towerRows.push({
+        row,
+        pos: row.querySelector('.tpos'),
+        chip: row.querySelector('.tchip'),
+        name: row.querySelector('.tname'),
+      });
+    }
+  }
+  function renderTower(order) {
+    order.slice(0, 6).forEach((name, i) => {
+      const t = towerRows[i];
+      t.pos.textContent = String(i + 1);
+      t.name.textContent = name;
+      t.chip.style.background = TOWER_COLOURS[name] || '#888888';
+      // the black car needs a light ring to read against the scene,
+      // exactly as its map dot wears one; every other chip a dark ring
+      t.chip.style.borderColor = name === 'NERO' ? 'rgba(255,255,255,.9)' : 'rgba(20,16,10,.85)';
+      t.row.classList.toggle('you', name === 'YOU');
+    });
+  }
+  // Photo staging: pin the tower to a scene's staged running order.
+  function stageTower(order) { renderTower(order); }
+
   // mm:ss.cc for the race clock and total times; mm:ss.mmm for lap times.
   function fmtClock(t) {
     if (!isFinite(t) || t == null) return '00:00.00';
@@ -116,6 +158,15 @@ const Hud = (() => {
         for (const r of st.rivals) setMapDot(r.name, lapFrac(r.dist || 0));
       }
     }
+    // position tower: the whole field ordered by race distance,
+    // leader first — the classification the map dots already show
+    if (st.rivals) {
+      const order = [{ name: 'YOU', dist: st.playerDist || 0 }]
+        .concat(st.rivals.map((r) => ({ name: r.name, dist: r.dist || 0 })))
+        .sort((a, b) => b.dist - a.dist)
+        .map((e) => e.name);
+      renderTower(order);
+    }
   }
 
   function showRaceHud() {
@@ -125,6 +176,7 @@ const Hud = (() => {
     el('lapbox').classList.remove('hidden');
     el('victory').classList.add('hidden');
     el('panel').classList.remove('hidden');
+    el('tower').classList.remove('hidden');
     el('speedo').classList.remove('hidden');
     el('winbox').style.display = 'none';
     el('results').style.display = 'none';
@@ -139,6 +191,7 @@ const Hud = (() => {
     el('lapbox').classList.remove('hidden');
     el('victory').classList.remove('hidden');
     el('panel').classList.add('hidden');
+    el('tower').classList.add('hidden'); // the victory classification owns the screen
     el('speedo').classList.add('hidden');
     el('locchip').style.display = 'none';
     el('clock').textContent = fmtClock(st.totalTime);
@@ -161,5 +214,5 @@ const Hud = (() => {
     el('results').style.display = 'block';
   }
 
-  return { update, showRaceHud, showVictory, fmtClock, fmtLap, stageMap };
+  return { update, showRaceHud, showVictory, fmtClock, fmtLap, stageMap, stageTower };
 })();

@@ -472,6 +472,19 @@ const Game = (() => {
     pit: { VERDE: 0.955, YOU: 0.905, BIANCO: 0.862, GIALLO: 0.818, AZZURRO: 0.772, NERO: 0.728 },
   };
 
+  // Position-tower staging per photo scene: the classification as
+  // text, in the same running order the map dots carry above.
+  // Finish is the hero's win; tebing and hutan run a nose behind
+  // VERDE; the pit scene keeps that same on-track order, YOU's row
+  // standing for the car in the box while the PIT STOP badge tells
+  // the stop's story.
+  const PHOTO_TOWER = {
+    tebing: ['VERDE', 'YOU', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
+    hutan: ['VERDE', 'YOU', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
+    finish: ['YOU', 'VERDE', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
+    pit: ['VERDE', 'YOU', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
+  };
+
   function applyPhotoCam() {
     const cam = document.getElementById('cam');
     cam.classList.add('photo');
@@ -521,6 +534,8 @@ const Game = (() => {
     // the banner map carries every car's dot on the scene's staged
     // running order, all scenes anchored on the same hero mark
     Hud.stageMap(PHOTO_MAP[name]);
+    // the position tower carries the same staged order as text
+    Hud.stageTower(PHOTO_TOWER[name]);
   }
 
   function finishWith(o) {
