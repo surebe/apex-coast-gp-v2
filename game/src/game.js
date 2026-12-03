@@ -448,20 +448,24 @@ const Game = (() => {
   };
 
   // Banner-map staging per photo scene: every car's dot as a fraction
-  // of the circuit outline, in the scene's running order. All scenes
-  // share the hero anchor mark (0.509 — the spot the approved frames
-  // have always carried); the field strings out behind it following
-  // each scene's story gaps, with the steps widened to a dot's width
-  // at minimum so every car's dot stays individually readable (at true
-  // scale the bunched field would hide the midfield dots entirely).
-  // Finish is the hero's win: YOU foremost, then the victory
-  // classification order. Tebing, hutan and the pit stop are lap-2
-  // P2 scenes: VERDE a nose ahead, the rest behind.
+  // of the circuit outline, in the scene's running order, with the
+  // steps widened to a dot's width at minimum so every car's dot
+  // stays individually readable (at true scale the bunched field
+  // would hide the midfield dots entirely). Each scene's cluster is
+  // anchored on the outline sector that matches the scene: finish
+  // and the pit stop sit on the long top straight (the finish/pit
+  // sector, leader at 0.420 — the straightest span of the outline),
+  // tebing wraps the right-hand hairpin (leader at 0.557, the field
+  // streaming through the bend), and hutan rides the wavy S stretch
+  // of the top-left (leader at 0.210, where the outline's curvature
+  // keeps changing sign). Finish is the hero's win: YOU foremost,
+  // then the victory classification order. Tebing, hutan and the pit
+  // stop are lap-2 P2 scenes: VERDE a nose ahead, the rest behind.
   const PHOTO_MAP = {
-    tebing: { VERDE: 0.527, YOU: 0.509, BIANCO: 0.482, GIALLO: 0.450, AZZURRO: 0.412, NERO: 0.351 },
-    hutan: { VERDE: 0.527, YOU: 0.509, BIANCO: 0.482, GIALLO: 0.450, AZZURRO: 0.412, NERO: 0.351 },
-    finish: { YOU: 0.509, VERDE: 0.482, BIANCO: 0.464, GIALLO: 0.433, AZZURRO: 0.394, NERO: 0.333 },
-    pit: { VERDE: 0.527, YOU: 0.509, BIANCO: 0.482, GIALLO: 0.450, AZZURRO: 0.412, NERO: 0.351 },
+    tebing: { VERDE: 0.557, YOU: 0.539, BIANCO: 0.512, GIALLO: 0.480, AZZURRO: 0.442, NERO: 0.381 },
+    hutan: { VERDE: 0.210, YOU: 0.192, BIANCO: 0.165, GIALLO: 0.133, AZZURRO: 0.095, NERO: 0.034 },
+    finish: { YOU: 0.420, VERDE: 0.393, BIANCO: 0.375, GIALLO: 0.344, AZZURRO: 0.305, NERO: 0.244 },
+    pit: { VERDE: 0.420, YOU: 0.402, BIANCO: 0.375, GIALLO: 0.343, AZZURRO: 0.305, NERO: 0.244 },
   };
 
   function applyPhotoCam() {
