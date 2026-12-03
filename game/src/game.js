@@ -45,6 +45,7 @@ const Game = (() => {
     playerDist: 0,
     lap: 1, lapStart: 0, lastLap: null, bestLap: null,
     nosMeter: 100, nosActive: false, forcedNos: false,
+    tires: 100, wearK: 1, pitMode: 'race', pitTimer: 0, pitPrompt: false,
     position: 6, gapAhead: null, gapBehind: null,
     camX: 0, camY: 0, camZ: 1.05, camR: 0, shake: 0, flashT: 0, checkT: 0,
     flameLen: 0, bannerT: 0, totalTime: null, finalPosition: null, rows: null,
@@ -108,6 +109,7 @@ const Game = (() => {
     S.playerDist = 0; S.lap = 1; S.lapStart = 0;
     S.lastLap = null; S.bestLap = null;
     S.nosMeter = 100; S.nosActive = false; S.forcedNos = false;
+    S.tires = 100; S.pitMode = 'race'; S.pitTimer = 0; S.pitPrompt = false;
     S.position = 6; lastPosition = 6;
     S.totalTime = null; S.finalPosition = null; S.rows = null;
     S.events = { bumps: 0, overtakes: 0, passedBy: 0 };
@@ -152,6 +154,7 @@ const Game = (() => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     keys[e.code] = true;
     S.forcedNos = false;
+    if (e.code === 'KeyP' && S.phase === 'race') Pit.startPit(S);
     if (e.code === 'Enter') {
       if (S.phase === 'title') startCountdown();
       else if (S.phase === 'win') { document.getElementById('title').style.display = 'flex'; S.phase = 'title'; resetRace(); S.phase = 'title'; }
@@ -190,36 +193,38 @@ const Game = (() => {
     const curve = curveAt(sec, secDist / sec.len);
     const vMs = S.speed / 3.6;
 
-    // NOS
-    const wantNos = (inp.nos || S.forcedNos) && S.nosMeter > 0.5;
+    // NOS: drains while boosting and never refills on track — the pit
+    // stop is the only refill in the race (see pit.js).
+    const wantNos = (inp.nos || S.forcedNos) && S.nosMeter > 0.5 && S.pitMode === 'race';
     S.nosActive = wantNos;
     if (S.nosActive) S.nosMeter = Math.max(0, S.nosMeter - 26 * dt);
-    else {
-      let regen = 3.2;
-      if (Math.abs(curve) > 0.4 && Math.abs(S.offset) < 0.8) regen += 5.5; // clean cornering refills
-      S.nosMeter = Math.min(100, S.nosMeter + regen * dt);
-    }
 
     // longitudinal physics
     let accel = 0;
     if (inp.up) {
-      accel = S.nosActive ? 95 * (1 - S.speed / 390) : 46 * (1 - S.speed / 305);
+      accel = S.nosActive ? 95 * (1 - S.speed / 350) : 46 * (1 - S.speed / 305);
       if (!S.nosActive) accel *= Math.max(0, Math.min(1, (274 - S.speed) / 42));
     }
     if (inp.down) accel = -98;
     accel -= 5.5 + S.speed * 0.048;                       // drag + rolling resistance
     if (Math.abs(S.offset) > 1) accel -= 34;              // rumble-strip drag
     S.speed = Math.max(0, S.speed + accel * dt);
-    if (!S.nosActive && S.speed > TOP_SPEED + 6) S.speed = Math.max(TOP_SPEED + 6, S.speed - 60 * dt);
+    // worn tires surrender top speed as well as grip (pit.js has the model)
+    const tireTop = (S.nosActive ? 292 : TOP_SPEED + 6) * Pit.topFactor(S.tires);
+    if (S.speed > tireTop) S.speed = Math.max(tireTop, S.speed - 60 * dt);
 
     // steering: smoothed input, bends push the car outward
     const steerT = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
     const rate = steerT !== 0 ? 7.5 : 10;
     S.steer += (steerT - S.steer) * Math.min(1, dt * rate);
-    const steerPower = (0.85 + S.speed / 260) * 1.30;
+    const steerPower = (0.85 + S.speed / 260) * 1.30 * Pit.gripFactor(S.tires);
     const push = curve * Math.pow(S.speed / TOP_SPEED, 2) * 1.55;
     S.offset += (S.steer * steerPower - push) * dt;
     S.offset = Math.max(-1.45, Math.min(1.45, S.offset));
+
+    // tires, the pit prompt and — once the player dives in — the whole
+    // pit stop itself: entry, the box, the exit merge (pit.js)
+    Pit.playerDrive(S, dt, sec, secDist, curve);
 
     // advance
     const prevSector = sectorIndexAt(S.playerDist);
@@ -245,6 +250,8 @@ const Game = (() => {
       time: S.time, playerDist: S.playerDist, playerOffset: S.offset,
       totalDist: TOTAL_DIST, phase: S.phase, sectorAt: (d) => SECTORS[sectorIndexAt(d)],
     });
+    // rival tires, NOS surges and pit stops (pit.js)
+    Pit.rivalsTick(rivals, dt, { sectorIndexAt, sectorDistOf, SECTORS });
     for (const r of rivals) {
       const d = r.dist - S.playerDist;
       if (Math.abs(d) < 7 && Math.abs(r.offset - S.offset) < 0.40 && r.bumpCool <= 0 && !r.finished) {
@@ -389,11 +396,13 @@ const Game = (() => {
       gapAhead: S.gapAhead, gapBehind: S.gapBehind,
       speedKmh: S.speed, position: S.position,
       nosMeter: S.nosMeter, nosActive: S.nosActive,
+      tires: Math.round(S.tires), pitMode: S.pitMode, pitPrompt: S.pitPrompt,
+      pitTimer: Math.round(S.pitTimer * 10) / 10,
       progress: Math.min(1, S.playerDist / TOTAL_DIST),
       sectorId: playerSector().id, offset: S.offset, playerDist: S.playerDist,
       totalTime: S.totalTime, finalPosition: S.finalPosition, rows: S.rows,
       events: S.events, visibleRivals: S.visibleRivals,
-      rivals: rivals.map((r) => ({ name: r.name, dist: Math.round(r.dist), offset: Math.round(r.offset * 100) / 100, finished: r.finished })),
+      rivals: rivals.map((r) => ({ name: r.name, dist: Math.round(r.dist), offset: Math.round(r.offset * 100) / 100, finished: r.finished, tires: Math.round(r.tires != null ? r.tires : 100), nos: Math.round(r.nos != null ? r.nos : 100), pitMode: r.pitMode || 'race', pitted: !!r.pitted })),
     };
   }
 
@@ -435,6 +444,7 @@ const Game = (() => {
     tebing: { scene: 'cliff', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
     hutan: { scene: 'forest', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
     finish: { scene: 'straight', lap: 3, time: 318.44, speed: 243, position: 1, gapAhead: null, gapBehind: -1.2, lastLap: 96.902, bestLap: 96.902, nosMeter: 70 },
+    pit: { scene: 'pit', lap: 2, time: 222.19, speed: 0, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 82, tires: 100, pitMode: 'stopped' },
   };
 
   function applyPhotoCam() {
@@ -472,6 +482,9 @@ const Game = (() => {
     S.lastLap = spec.lastLap;
     S.bestLap = spec.bestLap;
     S.nosMeter = spec.nosMeter;
+    S.tires = spec.tires != null ? spec.tires : 100;
+    S.pitMode = spec.pitMode || 'race';
+    S.pitTimer = spec.pitMode === 'stopped' ? 1.6 : 0;
     S.nosActive = false;
     S.forcedNos = false;
     document.getElementById('locchip').style.display = spec.scene === 'forest' ? 'block' : 'none';
