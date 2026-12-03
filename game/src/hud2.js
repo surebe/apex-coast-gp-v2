@@ -83,9 +83,13 @@
         pitPrompt.style.display = st.pitPrompt ? 'block' : 'none';
       }
       // the track map owns the top-center slot under the bar; when the
-      // pit badge is up there instead, the map drops directly below it
+      // pit badge is up there instead, the map drops directly below it.
+      // The finish still stages its gantry board in that same slot, so
+      // there the map rides lower still, over the open sky beneath it.
       if (topMap) {
-        topMap.style.top = (pitInd && pitInd.style.display === 'block') ? '140px' : '86px';
+        const badgeUp = pitInd && pitInd.style.display === 'block';
+        const lowMap = document.body.classList.contains('photo-finish');
+        topMap.style.top = badgeUp ? '140px' : (lowMap ? '150px' : '86px');
       }
     }
     requestAnimationFrame(tick);
