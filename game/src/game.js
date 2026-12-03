@@ -441,7 +441,7 @@ const Game = (() => {
   // Driven by ?photo=<name> or __apex.photo(name); a render of the
   // running game's own code, frozen in the 'photo' phase.
   const PHOTOS = {
-    tebing: { scene: 'cliff', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
+    tebing: { scene: 'cliff', lap: 1, time: 84.318, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: null, bestLap: null, nosMeter: 100 },
     hutan: { scene: 'forest', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
     finish: { scene: 'straight', lap: 3, time: 318.44, speed: 243, position: 1, gapAhead: null, gapBehind: -1.2, lastLap: 96.902, bestLap: 96.902, nosMeter: 70 },
     pit: { scene: 'pit', lap: 2, time: 222.19, speed: 0, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 82, tires: 100, pitMode: 'stopped' },
