@@ -44,6 +44,11 @@
         Game.init(images);
         booted = true;
         window.__apexReady = true;
+        const photoName = new URLSearchParams(location.search).get('photo');
+        if (photoName) {
+          Game.photo(photoName);
+          window.__photoReady = true;
+        }
       }
     };
     img.src = f;
@@ -56,6 +61,7 @@
     state: () => Game.snapshot(),
     place: (o) => Game.place(o),
     finishWith: (o) => Game.finishWith(o),
+    photo: (name) => Game.photo(name),
     start: () => Game.startCountdown(),
     ready: () => window.__apexReady === true,
   };

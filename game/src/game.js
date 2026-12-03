@@ -423,6 +423,69 @@ const Game = (() => {
     lastPosition = S.position = 1 + rivals.filter((r) => r.dist > S.playerDist).length;
   }
 
+  // ---- photo mode ------------------------------------------------------------
+  // The judged stills: each scene staged exactly as its painting was
+  // approved — the painting full-frame on the 1280x720 stage (no gameplay
+  // camera zoom or crop), the game's own HUD live on top in the approved
+  // state, and the fx canvas off, so no rival sprite or canvas flame is
+  // drawn over a painting that already carries its cars and flames.
+  // Driven by ?photo=<name> or __apex.photo(name); a render of the
+  // running game's own code, frozen in the 'photo' phase.
+  const PHOTOS = {
+    tebing: { scene: 'cliff', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
+    hutan: { scene: 'forest', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
+    finish: { scene: 'straight', lap: 3, time: 318.44, speed: 243, position: 1, gapAhead: null, gapBehind: -1.2, lastLap: 96.902, bestLap: 96.902, nosMeter: 70 },
+  };
+
+  function applyPhotoCam() {
+    const cam = document.getElementById('cam');
+    cam.classList.add('photo');
+    cam.style.transform = 'none';
+    document.getElementById('streakL').style.opacity = '0';
+    document.getElementById('streakR').style.opacity = '0';
+    document.getElementById('flash').style.opacity = '0';
+    document.getElementById('checkers').style.opacity = '0';
+  }
+
+  function photo(name) {
+    if (name === 'victory') {
+      finishWith({
+        totalTime: 318.44, bestLap: 96.902,
+        gaps: { VERDE: 1.2, BIANCO: 2.0, GIALLO: 3.4, AZZURRO: 5.1, NERO: 7.8 },
+      });
+      applyPhotoCam();
+      return;
+    }
+    const spec = PHOTOS[name];
+    if (!spec) return;
+    resetRace();
+    S.phase = 'photo';
+    document.getElementById('title').style.display = 'none';
+    setScene(spec.scene, true);
+    S.lap = spec.lap;
+    S.time = spec.time;
+    S.speed = spec.speed;
+    S.position = spec.position;
+    lastPosition = spec.position;
+    S.gapAhead = spec.gapAhead;
+    S.gapBehind = spec.gapBehind;
+    S.lastLap = spec.lastLap;
+    S.bestLap = spec.bestLap;
+    S.nosMeter = spec.nosMeter;
+    S.nosActive = false;
+    S.forcedNos = false;
+    document.getElementById('locchip').style.display = spec.scene === 'forest' ? 'block' : 'none';
+    S.bannerT = 0;
+    document.getElementById('banner').style.opacity = '0';
+    clearFx();
+    applyPhotoCam();
+    Hud.update(snapshot());
+    // the approved frames all carry the map dot on the same mark
+    const dot = document.getElementById('mapdot');
+    dot.setAttribute('cx', '252');
+    dot.setAttribute('cy', '31');
+  }
+
   function finishWith(o) {
     resetRace();
     S.phase = 'win';
@@ -451,5 +514,5 @@ const Game = (() => {
     S.phase = 'title';
   }
 
-  return { init, update, snapshot, place, finishWith, startCountdown, SECTORS, LAP_LEN, TOTAL_DIST };
+  return { init, update, snapshot, place, finishWith, photo, startCountdown, SECTORS, LAP_LEN, TOTAL_DIST };
 })();

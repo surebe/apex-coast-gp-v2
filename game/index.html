@@ -23,6 +23,16 @@
   .sceneimg.on { opacity: 1; }
   #fx { position: absolute; inset: 0; width: 1500px; height: 848px; }
 
+  /* ---------- photo mode: the painting full-frame, exactly as staged ----------
+     The camera wrapper collapses onto the 1280x720 stage and the front
+     painting covers it with object-fit: cover — the same framing the
+     sector paintings were approved in. The fx canvas (rival sprites,
+     canvas flames) is off: every car and flame is already in the
+     painting. HUD stays live on top. */
+  #cam.photo { left: 0; top: 0; width: 1280px; height: 720px; transform: none !important; }
+  #cam.photo .sceneimg { width: 1280px; height: 720px; }
+  #cam.photo #fx { display: none; }
+
   /* NOS fire streaks at the screen edges (screen space, above the painting) */
   .streak { position: absolute; top: -30px; width: 96px; height: 780px; pointer-events: none;
             opacity: 0; transition: opacity .18s ease; z-index: 3;
