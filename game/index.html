@@ -294,19 +294,30 @@
   <div id="topbar" class="bar">
     <div id="logo">APEX COAST <span class="thin">GP</span></div>
     <div id="victory" class="hidden">— VICTORY —</div>
-    <!-- unified track map: rides in the middle of the bar itself
-         (hud.js moves its dot; hud.js also hides it for the victory bar) -->
+    <!-- unified track map: rides in the middle of the bar itself, stretched
+         wide across the bar's centre — a white outline of the circuit with
+         one thick dot per car in the car's own colour, ordered by race
+         progress (hud.js drives the dots; hud.js hides the map for the
+         victory bar) -->
     <div id="topmap">
-      <svg width="159" height="34" viewBox="0 0 272 58">
+      <svg width="480" height="38" viewBox="-4 -3 508 40">
         <!-- one irregular elongated coastal outline for the whole circuit -->
-        <path id="mappath" d="M14,20 C10,10 22,5 33,8 C44,11 46,17 55,16 C66,15 70,8 84,9
-                 C99,10 104,17 118,18 C133,19 140,13 156,14 C172,15 178,20 193,19
-                 C207,18 214,12 229,14 C243,16 248,22 256,24
-                 C248,29 244,36 231,38 C216,40 209,47 194,47 C178,47 171,41 155,42
-                 C139,43 132,49 116,48 C101,47 95,40 81,40 C67,40 61,47 47,46
-                 C34,45 30,37 21,34 C13,31 17,27 14,20 Z"
-              fill="none" stroke="#ffb35c" stroke-width="2.4" stroke-linejoin="round"/>
-        <circle id="mapdot" cx="14" cy="20" r="5" fill="#ffc46b" stroke="#2a1503" stroke-width="1.5"/>
+        <path id="mappath" d="M12.0,14.3 C4.0,10.5 28.0,8.6 50.0,9.8 C72.0,10.9 76.0,13.2 94.0,12.8
+                 C116.0,12.4 124.0,9.8 152.0,10.2 C182.0,10.5 192.0,13.2 220.0,13.6
+                 C250.0,14.0 264.0,11.7 296.0,12.1 C328.0,12.4 340.0,14.3 370.0,14.0
+                 C398.0,13.6 412.0,11.3 442.0,12.1 C470.0,12.8 480.0,15.1 496.0,15.9
+                 C480.0,17.8 472.0,20.4 446.0,21.2 C416.0,21.9 402.0,24.6 372.0,24.6
+                 C340.0,24.6 326.0,22.3 294.0,22.7 C262.0,23.1 248.0,25.4 216.0,25.0
+                 C186.0,24.6 174.0,21.9 146.0,21.9 C118.0,21.9 106.0,24.6 78.0,24.2
+                 C52.0,23.8 44.0,20.8 26.0,19.7 C10.0,18.5 18.0,17.0 12.0,14.3 Z"
+              fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- car dots, painted back-to-front so the leader's dot rides on top -->
+        <circle id="mapdot-nero" cx="12" cy="14.3" r="7.5" fill="#161616" stroke="#ffffff" stroke-width="2.4"/>
+        <circle id="mapdot-azzurro" cx="12" cy="14.3" r="7.5" fill="#2f7fe0" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-giallo" cx="12" cy="14.3" r="7.5" fill="#ffd21a" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-bianco" cx="12" cy="14.3" r="7.5" fill="#ffffff" stroke="#14100a" stroke-width="2.4"/>
+        <circle id="mapdot-verde" cx="12" cy="14.3" r="7.5" fill="#2fbf3f" stroke="#201203" stroke-width="1.3"/>
+        <circle id="mapdot-you" cx="12" cy="14.3" r="7.5" fill="#ff7d1f" stroke="#201203" stroke-width="1.3"/>
       </svg>
     </div>
     <div id="lapbox">

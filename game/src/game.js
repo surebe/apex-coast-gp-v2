@@ -398,7 +398,7 @@ const Game = (() => {
       nosMeter: S.nosMeter, nosActive: S.nosActive,
       tires: Math.round(S.tires), pitMode: S.pitMode, pitPrompt: S.pitPrompt,
       pitTimer: Math.round(S.pitTimer * 10) / 10,
-      progress: Math.min(1, S.playerDist / TOTAL_DIST),
+      progress: Math.min(1, S.playerDist / TOTAL_DIST), totalDist: TOTAL_DIST,
       sectorId: playerSector().id, offset: S.offset, playerDist: S.playerDist,
       totalTime: S.totalTime, finalPosition: S.finalPosition, rows: S.rows,
       events: S.events, visibleRivals: S.visibleRivals,
@@ -447,6 +447,23 @@ const Game = (() => {
     pit: { scene: 'pit', lap: 2, time: 222.19, speed: 0, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 82, tires: 100, pitMode: 'stopped' },
   };
 
+  // Banner-map staging per photo scene: every car's dot as a fraction
+  // of the circuit outline, in the scene's running order. All scenes
+  // share the hero anchor mark (0.509 — the spot the approved frames
+  // have always carried); the field strings out behind it following
+  // each scene's story gaps, with the steps widened to a dot's width
+  // at minimum so every car's dot stays individually readable (at true
+  // scale the bunched field would hide the midfield dots entirely).
+  // Finish is the hero's win: YOU foremost, then the victory
+  // classification order. Tebing, hutan and the pit stop are lap-2
+  // P2 scenes: VERDE a nose ahead, the rest behind.
+  const PHOTO_MAP = {
+    tebing: { VERDE: 0.527, YOU: 0.509, BIANCO: 0.482, GIALLO: 0.450, AZZURRO: 0.412, NERO: 0.351 },
+    hutan: { VERDE: 0.527, YOU: 0.509, BIANCO: 0.482, GIALLO: 0.450, AZZURRO: 0.412, NERO: 0.351 },
+    finish: { YOU: 0.509, VERDE: 0.482, BIANCO: 0.464, GIALLO: 0.433, AZZURRO: 0.394, NERO: 0.333 },
+    pit: { VERDE: 0.527, YOU: 0.509, BIANCO: 0.482, GIALLO: 0.450, AZZURRO: 0.412, NERO: 0.351 },
+  };
+
   function applyPhotoCam() {
     const cam = document.getElementById('cam');
     cam.classList.add('photo');
@@ -493,10 +510,9 @@ const Game = (() => {
     clearFx();
     applyPhotoCam();
     Hud.update(snapshot());
-    // the approved frames all carry the map dot on the same mark
-    const dot = document.getElementById('mapdot');
-    dot.setAttribute('cx', '252');
-    dot.setAttribute('cy', '31');
+    // the banner map carries every car's dot on the scene's staged
+    // running order, all scenes anchored on the same hero mark
+    Hud.stageMap(PHOTO_MAP[name]);
   }
 
   function finishWith(o) {

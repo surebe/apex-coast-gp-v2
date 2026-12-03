@@ -1,7 +1,8 @@
 // APEX COAST GP — Versi 2 · HUD binding.
 // Every racing-HUD element is a live view of the race state in game.js:
-// lap, race clock, last/best lap, gaps, the unified track map's dot (the
-// map rides top-center under the bar), the speedometer (number, amber
+// lap, race clock, last/best lap, gaps, the unified track map in the
+// top bar (a wide white circuit outline with one thick dot per car),
+// the speedometer (number, amber
 // arc, segment bar) and the NOS meter. The victory treatment renders
 // the real final classification.
 'use strict';
@@ -17,8 +18,26 @@ const Hud = (() => {
     segEls.push(s);
   }
   const mapPath = el('mappath');
-  const mapDot = el('mapdot');
   const mapLen = mapPath.getTotalLength();
+  // One thick dot per car on the banner map, each in its car's colour
+  // (the fills and rings live on the circles in index.html). Listed
+  // back-to-front: with the SVG's paint order the leader's dot, placed
+  // last here, rides on top when the field bunches up on the outline.
+  const MAP_DOTS = ['nero', 'azzurro', 'giallo', 'bianco', 'verde', 'you']
+    .map((k) => ({ key: k.toUpperCase(), dot: el('mapdot-' + k) }));
+  function setMapDot(key, frac) {
+    const entry = MAP_DOTS.find((d) => d.key === key);
+    if (!entry || !entry.dot) return;
+    const f = Math.min(Math.max(frac || 0, 0), 1);
+    const p = mapPath.getPointAtLength(f * mapLen);
+    entry.dot.setAttribute('cx', p.x.toFixed(1));
+    entry.dot.setAttribute('cy', p.y.toFixed(1));
+  }
+  // Photo staging: place every car's dot by an explicit outline
+  // fraction, so a staged still carries its scene's running order.
+  function stageMap(fracs) {
+    for (const name of Object.keys(fracs)) setMapDot(name, fracs[name]);
+  }
 
   // mm:ss.cc for the race clock and total times; mm:ss.mmm for lap times.
   function fmtClock(t) {
@@ -62,10 +81,13 @@ const Hud = (() => {
     segEls.forEach((s, i) => s.classList.toggle('lit', i < lit));
     el('speedo').classList.toggle('nos', !!st.nosActive);
     el('nosfill').style.width = (Math.round(st.nosMeter * 10) / 10) + '%';
-    // track map dot rides the outline with overall race progress
-    const p = mapPath.getPointAtLength(Math.min(Math.max(st.progress, 0), 1) * mapLen);
-    mapDot.setAttribute('cx', p.x.toFixed(1));
-    mapDot.setAttribute('cy', p.y.toFixed(1));
+    // banner map: every car's dot rides the outline at its own race
+    // progress — the hero from the headline progress figure, each rival
+    // from its absolute distance over the full race distance
+    setMapDot('YOU', st.progress);
+    if (st.rivals && st.totalDist) {
+      for (const r of st.rivals) setMapDot(r.name, r.dist / st.totalDist);
+    }
   }
 
   function showRaceHud() {
@@ -111,5 +133,5 @@ const Hud = (() => {
     el('results').style.display = 'block';
   }
 
-  return { update, showRaceHud, showVictory, fmtClock, fmtLap };
+  return { update, showRaceHud, showVictory, fmtClock, fmtLap, stageMap };
 })();
