@@ -229,14 +229,21 @@
   #tirewrap.low .pv { color: #ff7a5c; }
   #tirewrap.low #tirefill { background: linear-gradient(90deg, #e0483e, #ff9a6a); }
 
-  /* ---------- analog speedometer: painted dial, glowing needle ----------
-     The dial face is drawn in the page; hud2.js lays its ticks and
-     numbers and turns the needle by the car's real speed (0–320). */
-  #dial { display: block; margin: 0 auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.5)); }
-  .dialnum { font-family: "Arial Narrow", Arial, sans-serif; font-size: 15.5px; font-weight: 700;
-             fill: #ffd9a8; text-anchor: middle; dominant-baseline: middle; }
-  #needle line { filter: drop-shadow(0 0 5px rgba(255,150,50,.95)); }
-  #speedo .readout { margin-top: -34px; position: relative; }
+  /* ---------- analog speedometer: the approved painted dial face ----------
+     The dial face is the approved painting itself (assets/dial.webp —
+     its numbers, tick ring and glowing hub ring are all in the picture);
+     hud2.js draws only the glowing needle over it, turned by the car's
+     real speed on the dial's own 0–320 geometry. The picture's edges
+     feather out through an elliptical mask centred on the hub, so the
+     rectangular crop melts into the scene behind it. */
+  #dialwrap { position: relative; width: 324px; margin: 0 auto;
+              filter: drop-shadow(0 4px 14px rgba(0,0,0,.5)); }
+  #dialface { display: block; width: 100%;
+              -webkit-mask-image: radial-gradient(ellipse 59% 96% at 50.1% 78.8%, #000 84%, transparent 99%);
+                      mask-image: radial-gradient(ellipse 59% 96% at 50.1% 78.8%, #000 84%, transparent 99%); }
+  #dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #needlepoly { filter: drop-shadow(0 0 6px rgba(255,150,50,.95)); }
+  #speedo .readout { margin-top: -30px; position: relative; }
   #speedo .num { font-size: 56px; }
 
   /* ---------- pit furniture ---------- */
@@ -321,20 +328,19 @@
     </div>
   </div>
 
-  <!-- bottom-right speedometer: analog dial, needle driven by real speed,
-       digital readout beneath it (hud2.js lays the marks and turns it) -->
+  <!-- bottom-right speedometer: the approved painted dial face with the
+       live glowing needle over it, digital readout beneath (hud2.js
+       turns the needle by the car's real speed) -->
   <div id="speedo">
-    <svg id="dial" width="248" height="248" viewBox="0 0 220 220">
-      <circle cx="110" cy="110" r="103" fill="rgba(16,10,5,.82)" stroke="rgba(255,176,92,.5)" stroke-width="2"/>
-      <circle cx="110" cy="110" r="97" fill="none" stroke="rgba(255,176,92,.22)" stroke-width="1"/>
-      <g id="dialmarks"></g>
-      <g id="needle">
-        <line x1="110" y1="110" x2="110" y2="34" stroke="#ffb35c" stroke-width="4.5" stroke-linecap="round"/>
-      </g>
-      <circle cx="110" cy="110" r="13" fill="#1c1108" stroke="#ffb35c" stroke-width="3"
-              style="filter: drop-shadow(0 0 6px rgba(255,150,50,.9));"/>
-      <circle cx="110" cy="110" r="4" fill="#ffd9a8"/>
-    </svg>
+    <div id="dialwrap">
+      <img id="dialface" src="assets/dial.webp" alt="">
+      <svg id="dial" viewBox="0 0 720 443">
+        <polygon id="needlepoly" points="361,349 361,349 361,349 361,349" fill="#ffc273"/>
+        <circle cx="361" cy="349" r="17" fill="#1c1108" stroke="#ffb35c" stroke-width="4"
+                style="filter: drop-shadow(0 0 6px rgba(255,150,50,.9));"/>
+        <circle cx="361" cy="349" r="5.5" fill="#ffd9a8"/>
+      </svg>
+    </div>
     <div class="readout"><span class="num" id="speednum">0</span><span class="unit">km/h</span></div>
     <!-- legacy arc + segment bar: retired from view, kept as live bindings -->
     <svg id="arc" width="330" height="86" viewBox="0 0 330 86" style="display:none">

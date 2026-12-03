@@ -8,7 +8,7 @@
 
 (function () {
   const FILES = [
-    'assets/cliff.webp', 'assets/forest.webp', 'assets/finish.webp', 'assets/victory.webp', 'assets/pit.webp',
+    'assets/cliff.webp', 'assets/forest.webp', 'assets/finish.webp', 'assets/victory.webp', 'assets/pit.webp', 'assets/dial.webp',
     'assets/verde.png', 'assets/bianco.png', 'assets/giallo.png', 'assets/azzurro.png', 'assets/nero.png',
   ];
   const images = {};

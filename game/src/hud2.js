@@ -12,42 +12,37 @@
 
 (function () {
   const el = (id) => document.getElementById(id);
-  const CX = 110, CY = 110;
 
-  // Dial geometry: 0 km/h rests at lower-left, 320 at lower-right, the
-  // scale sweeping 270 degrees over the top. A mark at speed v sits at
-  // angle a(v) measured clockwise from twelve o'clock.
-  const ang = (v) => (-135 + (v / 320) * 270) * Math.PI / 180;
-  const pt = (v, r) => [CX + r * Math.sin(ang(v)), CY - r * Math.cos(ang(v))];
+  // The painted dial's own geometry, measured off assets/dial.webp: in
+  // the picture's 720x443 frame the hub sits at (361, 349), and the
+  // scale sweeps 230 degrees — 0 km/h rests at -115 degrees from twelve
+  // o'clock, 320 at +115, so each km/h is worth 0.71875 degrees. Only
+  // the needle is drawn live: a tapered amber hand pivoting on the
+  // picture's hub, long enough to lay its tip into the tick ring.
+  const HUB_X = 361, HUB_Y = 349;
+  const NEEDLE_LEN = 282, NEEDLE_TAIL = 36, NEEDLE_HALF = 13;
+  const needlePoly = el('needlepoly');
 
-  // Build the dial's marks once: a minor tick every 20 km/h, a major
-  // tick and a number every 40.
-  (function buildDial() {
-    const g = el('dialmarks');
-    if (!g) return;
-    const NS = 'http://www.w3.org/2000/svg';
-    for (let v = 0; v <= 320; v += 20) {
-      const major = v % 40 === 0;
-      const [x1, y1] = pt(v, major ? 84 : 90);
-      const [x2, y2] = pt(v, 97);
-      const line = document.createElementNS(NS, 'line');
-      line.setAttribute('x1', x1.toFixed(1)); line.setAttribute('y1', y1.toFixed(1));
-      line.setAttribute('x2', x2.toFixed(1)); line.setAttribute('y2', y2.toFixed(1));
-      line.setAttribute('stroke', major ? '#ffcf8a' : 'rgba(255,195,107,.45)');
-      line.setAttribute('stroke-width', major ? 3 : 1.6);
-      g.appendChild(line);
-      if (major) {
-        const [tx, ty] = pt(v, 68);
-        const t = document.createElementNS(NS, 'text');
-        t.setAttribute('x', tx.toFixed(1)); t.setAttribute('y', ty.toFixed(1));
-        t.setAttribute('class', 'dialnum');
-        t.textContent = String(v);
-        g.appendChild(t);
-      }
-    }
-  })();
-
-  const needle = el('needle');
+  function aimNeedle(kmh) {
+    if (!needlePoly) return;
+    const v = Math.min(Math.max(kmh, 0), 320);
+    const a = (-115 + v * 0.71875) * Math.PI / 180;
+    const dx = Math.sin(a), dy = -Math.cos(a);
+    // The painting crops the dial's bottom corners away, so near the
+    // ends of the scale the hand stops at the picture's edge instead of
+    // poking out of the dial face onto the readout.
+    let len = NEEDLE_LEN;
+    if (dx < 0) len = Math.min(len, (HUB_X - 6) / -dx);
+    if (dx > 0) len = Math.min(len, (714 - HUB_X) / dx);
+    if (dy < 0) len = Math.min(len, (HUB_Y - 6) / -dy);
+    if (dy > 0) len = Math.min(len, (437 - HUB_Y) / dy);
+    const f = (x, y) => x.toFixed(1) + ',' + y.toFixed(1);
+    const tip = f(HUB_X + dx * len, HUB_Y + dy * len);
+    const tail = f(HUB_X - dx * NEEDLE_TAIL, HUB_Y - dy * NEEDLE_TAIL);
+    const baseL = f(HUB_X - dy * NEEDLE_HALF, HUB_Y + dx * NEEDLE_HALF);
+    const baseR = f(HUB_X + dy * NEEDLE_HALF, HUB_Y - dx * NEEDLE_HALF);
+    needlePoly.setAttribute('points', [baseL, tip, baseR, tail].join(' '));
+  }
   const nosWrap = el('noswrap');
   const nosPct = el('nospct');
   const tireFill = el('tirefill');
@@ -64,11 +59,8 @@
       const gaugeDisplay = st.phase === 'win' ? 'none' : 'flex';
       if (nosWrap) nosWrap.style.display = gaugeDisplay;
       if (tireWrap) tireWrap.style.display = gaugeDisplay;
-      // analog needle: real speed on the 0–320 scale
-      if (needle) {
-        const deg = -135 + (Math.min(Math.max(st.speedKmh, 0), 320) / 320) * 270;
-        needle.setAttribute('transform', `rotate(${deg.toFixed(1)} ${CX} ${CY})`);
-      }
+      // analog needle: real speed on the painted dial's own 0–320 scale
+      aimNeedle(st.speedKmh);
       // the gauges under the top bar
       if (nosPct) nosPct.textContent = Math.round(st.nosMeter) + '%';
       const tires = Math.round(st.tires != null ? st.tires : 100);
