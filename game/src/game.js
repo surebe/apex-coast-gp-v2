@@ -444,7 +444,7 @@ const Game = (() => {
     tebing: { scene: 'cliff', lap: 1, time: 84.318, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: null, bestLap: null, nosMeter: 100 },
     hutan: { scene: 'forest', lap: 2, time: 222.19, speed: 212, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 100 },
     finish: { scene: 'straight', lap: 3, time: 318.44, speed: 243, position: 1, gapAhead: null, gapBehind: -1.2, lastLap: 96.902, bestLap: 96.902, nosMeter: 70 },
-    pit: { scene: 'pit', lap: 2, time: 222.19, speed: 0, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 82, tires: 100, pitMode: 'stopped' },
+    pit: { scene: 'pit', lap: 2, time: 227.55, speed: 0, position: 2, gapAhead: 0.8, gapBehind: -1.2, lastLap: 98.754, bestLap: 96.902, nosMeter: 82, tires: 100, pitMode: 'stopped' },
   };
 
   // Banner-map staging per photo scene: every car's dot as a REAL
@@ -466,28 +466,32 @@ const Game = (() => {
   // (staging YOU across the line instead wrapped the train around
   // the start corner, folding it back over the field behind and
   // scrambling the reading). The pit train runs down the same
-  // straight: VERDE leading on track, YOU stopped at the box, the
-  // rest strung behind. Tebing's train rides the top bends in
+  // straight AHEAD of the box: stopped for the stop, YOU is last —
+  // the whole field streams past toward the line in the order the
+  // painting shows them passing the pit wall, VERDE foremost at
+  // the line itself, and YOU's dot sits at the P badge (0.905),
+  // the car in the box, behind them all. Tebing's train rides the top bends in
   // tower order, hutan's the bottom S-curves, VERDE a nose ahead
   // of YOU in both.
   const PHOTO_MAP = {
     tebing: { VERDE: 0.168, YOU: 0.1815, BIANCO: 0.195, GIALLO: 0.2085, AZZURRO: 0.222, NERO: 0.2355 },
     hutan: { VERDE: 0.620, YOU: 0.603, BIANCO: 0.587, GIALLO: 0.570, AZZURRO: 0.553, NERO: 0.537 },
     finish: { YOU: 0.955, VERDE: 0.914, BIANCO: 0.870, GIALLO: 0.830, AZZURRO: 0.790, NERO: 0.750 },
-    pit: { VERDE: 0.945, YOU: 0.905, BIANCO: 0.864, GIALLO: 0.823, AZZURRO: 0.782, NERO: 0.741 },
+    pit: { VERDE: 1.000, AZZURRO: 0.981, GIALLO: 0.962, NERO: 0.943, BIANCO: 0.924, YOU: 0.905 },
   };
 
   // Position-tower staging per photo scene: the classification as
   // text, in the same running order the map dots carry above.
   // Finish is the hero's win; tebing and hutan run a nose behind
-  // VERDE; the pit scene keeps that same on-track order, YOU's row
-  // standing for the car in the box while the PIT STOP badge tells
-  // the stop's story.
+  // VERDE; the pit scene drops YOU to last — while the car sits
+  // in the box the field streams past, so the tower carries the
+  // passing order (VERDE, AZZURRO, GIALLO, NERO, BIANCO) with
+  // YOU's row at the bottom, the car in the box.
   const PHOTO_TOWER = {
     tebing: ['VERDE', 'YOU', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
     hutan: ['VERDE', 'YOU', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
     finish: ['YOU', 'VERDE', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
-    pit: ['VERDE', 'YOU', 'BIANCO', 'GIALLO', 'AZZURRO', 'NERO'],
+    pit: ['VERDE', 'AZZURRO', 'GIALLO', 'NERO', 'BIANCO', 'YOU'],
   };
 
   function applyPhotoCam() {
